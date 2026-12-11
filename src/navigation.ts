@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import type { TouchEvent } from 'react'
 
-const base = import.meta.env.BASE_URL
+const base = `${import.meta.env.BASE_URL.replace(/\/+$/, '')}/`
 const routeSuffix = base === '/' ? '' : '/'
 
 export const paths = {

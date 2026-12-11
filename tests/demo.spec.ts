@@ -6,28 +6,28 @@ import axe from 'axe-core'
 const activePage = (page: Page) => page.getByRole('navigation').locator('[aria-current="page"]')
 
 test('links, back, forward, and direct routes', async ({ page }) => {
-  await page.goto('/')
+  await page.goto('./')
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Dobry wieczór.Dobry smak.')
   await expect(activePage(page)).toHaveText('Start')
   await page.getByRole('link', { name: 'Menu QR' }).focus()
   await page.keyboard.press('Enter')
-  await expect(page).toHaveURL(/\/menu$/)
+  await expect(page).toHaveURL(/\/menu\/?$/)
   await expect(activePage(page)).toHaveText('Menu QR')
   await page.getByRole('link', { name: 'Dostawa' }).click()
-  await expect(page).toHaveURL(/\/dostawa$/)
+  await expect(page).toHaveURL(/\/dostawa\/?$/)
   await page.goBack()
   await expect(activePage(page)).toHaveText('Menu QR')
   await page.goForward()
   await expect(activePage(page)).toHaveText('Dostawa')
   await page.reload()
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Havanerou Ciebie.')
-  await page.goto('/menu')
+  await page.goto('./menu')
   await expect(activePage(page)).toHaveText('Menu QR')
 })
 
 test('swipes respect screen order, vertical scrolling, controls, and screen edges', async ({ page, context }) => {
   await page.setViewportSize({ width: 390, height: 670 })
-  await page.goto('/')
+  await page.goto('./')
   const cdp = await context.newCDPSession(page)
 
   async function swipe(x: number, y: number, dx: number, dy = 0) {
@@ -67,13 +67,13 @@ test('swipes respect screen order, vertical scrolling, controls, and screen edge
 })
 
 test('menu categories, dish details, and the full menu preview', async ({ page }) => {
-  await page.goto('/')
+  await page.goto('./')
   await page.getByRole('link', { name: /grillowana quesadilla/i }).click()
   const dialog = page.getByRole('dialog')
   await expect(dialog.getByRole('heading', { name: 'Quesadilla' })).toBeVisible()
   await page.keyboard.press('Escape')
   await expect(dialog).toHaveCount(0)
-  await expect(page).toHaveURL(/\/menu$/)
+  await expect(page).toHaveURL(/\/menu\/?$/)
 
   await page.getByRole('button', { name: 'Tacos', exact: true }).click()
   await expect(page.getByRole('listitem')).toHaveCount(1)
@@ -93,7 +93,7 @@ test('menu categories, dish details, and the full menu preview', async ({ page }
 })
 
 test('delivery stays in the browser and clears the example address', async ({ page }) => {
-  await page.goto('/dostawa')
+  await page.goto('./dostawa')
   const requests: string[] = []
   await page.waitForLoadState('networkidle')
   page.on('request', (request) => requests.push(request.url()))
@@ -108,9 +108,9 @@ test('delivery stays in the browser and clears the example address', async ({ pa
 })
 
 const routes = [
-  { path: '/', file: 'start' },
-  { path: '/menu', file: 'menu-qr' },
-  { path: '/dostawa', file: 'dostawa' },
+  { path: './', file: 'start' },
+  { path: './menu', file: 'menu-qr' },
+  { path: './dostawa', file: 'dostawa' },
 ]
 
 for (const width of [320, 360, 390, 430, 768, 1280]) {
